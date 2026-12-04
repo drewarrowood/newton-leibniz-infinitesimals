@@ -3,18 +3,15 @@
 import re, sys
 src = open('Infinitesimals.lean').read().split('\n')
 def grab(name):
-    pat = re.compile(r'^(theorem|def) (?:[\w.]*\.)?' + re.escape(name) + r'\b')
-    # also match "Infinitesimal.abs_lt_real" style by full name
+    pat = re.compile(r'^(?:noncomputable )?(theorem|def) (?:[\w.]*\.)?' + re.escape(name) + r'\b')
     for i, l in enumerate(src):
         if pat.match(l):
-            j = i
-            while j > 0 and src[j-1].strip().startswith(('/--', '-/')) or (j > 0 and src[j-1].strip().endswith('-/') ):
-                j -= 1
-            # walk back over a doc comment block
             k = i
             if src[i-1].strip().endswith('-/'):
                 k = i-1
                 while not src[k].strip().startswith('/--'): k -= 1
+            if k > 0 and re.match(r'^open .* in$', src[k-1].strip()):
+                k -= 1
             e = i + 1
             while e < len(src) and src[e].strip() != '': e += 1
             return '\n'.join(src[k:e])

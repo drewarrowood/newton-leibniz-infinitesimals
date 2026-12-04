@@ -181,6 +181,52 @@ theorem ordinal_addition_not_commutative : 1 + Ordinal.omega0 ≠ Ordinal.omega0
   rw [Ordinal.one_add_omega0]
   exact fun h => ordinal_omega_add_one_ne h.symm
 
+/-! ### Newton's rejoinders in Parts 3–5 -/
+
+open Filter Topology in
+/-- Newton's route to `d(x²) = 2x` with no infinitesimal: the quotient is `2x + h` for `h ≠ 0`
+(the same algebra as `square_quotient`), and `2x + h → 2x` as `h → 0`, by Lemma I's kind of
+reasoning. -/
+theorem real_slope_sq_tendsto (x : ℝ) :
+    Tendsto (fun h : ℝ => ((x + h) ^ 2 - x ^ 2) / h) (𝓝[≠] 0) (𝓝 (2 * x)) := by
+  have hcont : Tendsto (fun h : ℝ => 2 * x + h) (𝓝[≠] 0) (𝓝 (2 * x)) := by
+    have : Tendsto (fun h : ℝ => 2 * x + h) (𝓝 0) (𝓝 (2 * x + 0)) :=
+      (continuous_const.add continuous_id).tendsto 0
+    simpa using this.mono_left nhdsWithin_le_nhds
+  refine hcont.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with h hh
+  have hh' : h ≠ 0 := hh
+  field_simp
+  ring
+
+/-- Mathlib's standard part is itself an infimum of reals: `stdPart x = sInf {r | x < r}`.
+Completeness of `ℝ` does the work that a limit does; the infinitesimals do not replace it. -/
+theorem stdPart_eq_sInf_reals (x : ℝ*) : stdPart x = sInf {r : ℝ | x < (r : ℝ*)} :=
+  stdPart_eq_sInf coeRingHom x
+
+/-- A bit that Lean proves exists but cannot read: the class of the sequence
+`1, 0, 1, 0, …` is `1` or `0` according to which half of ℕ the ultrafilter contains. -/
+noncomputable def parityBit : ℝ* := ofSeq fun n : ℕ => if Even n then 1 else 0
+
+/-- `parityBit` is `0` or `1`: provable, but which of the two is not something this file decides. -/
+theorem parityBit_zero_or_one : parityBit = 0 ∨ parityBit = 1 := by
+  by_cases h : {n : ℕ | Even n} ∈ Filter.hyperfilter ℕ
+  · right
+    have h1 : (1 : ℝ*) = ofSeq (fun _ => 1) := rfl
+    rw [h1, parityBit]
+    refine (Filter.Germ.coe_eq (l := (Filter.hyperfilter ℕ : Filter ℕ))).2 ?_
+    filter_upwards [h] with n hn
+    have h' : Even n := hn
+    simp [h']
+  · left
+    have h2 : {n : ℕ | Even n}ᶜ ∈ Filter.hyperfilter ℕ := Ultrafilter.compl_mem_iff_notMem.2 h
+    have h0 : (0 : ℝ*) = ofSeq (fun _ => 0) := rfl
+    rw [h0, parityBit]
+    refine (Filter.Germ.coe_eq (l := (Filter.hyperfilter ℕ : Filter ℕ))).2 ?_
+    filter_upwards [h2] with n hn
+    have h' : ¬ Even n := hn
+    simp [h'] at *
+
 end NewtonInfinitesimals
 
 /-! ### The price (Part 4): which axioms do the hyperreal facts depend on? -/
@@ -188,3 +234,6 @@ end NewtonInfinitesimals
 #print axioms NewtonInfinitesimals.hyperreal_not_archimedean
 #print axioms NewtonInfinitesimals.ordinal_one_add_omega
 #print axioms NewtonInfinitesimals.ordinal_omega_add_one_ne
+#print axioms NewtonInfinitesimals.real_slope_sq_tendsto
+#print axioms NewtonInfinitesimals.stdPart_eq_sInf_reals
+#print axioms NewtonInfinitesimals.parityBit_zero_or_one
