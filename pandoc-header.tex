@@ -1,0 +1,33 @@
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{fvextra}
+\usepackage{xcolor}
+\definecolor{shadecolor}{RGB}{247,247,247}
+% Fallback so Mathematical Alphanumeric Symbols (e.g. 𝓝 in Lean) render.
+\directlua{
+  luaotfload.add_fallback("unifallback", {
+    "FreeSerif:mode=harf;"
+  })
+}
+\setmainfont{FreeSerif}[
+  Ligatures=TeX,
+  RawFeature={fallback=unifallback}
+]
+\setmonofont{DejaVu Sans Mono}[
+  Scale=0.84,
+  RawFeature={fallback=unifallback}
+]
+% Wrap long Lean lines without inserting visible break marks (↪).
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{%
+  breaklines,breakanywhere,%
+  breakanywheresymbolpre={},breakanywheresymbolpost={},%
+  breakaftersymbolpre={},breakaftersymbolpost={},%
+  breakbeforesymbolpre={},breakbeforesymbolpost={},%
+  commandchars=\\\{\},%
+  fontsize=\footnotesize,xleftmargin=0pt,baselinestretch=0.95%
+}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\AtBeginDocument{%
+  \hypersetup{pdftitle={Of the Infinitely Small: a dialogue between Leibniz and Newton}}%
+}

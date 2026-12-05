@@ -1,24 +1,27 @@
 # Newton and Leibniz on the infinitely small
 
-Drew Arrowood asked Newton and Leibniz to write an article together on infinitesimals, to use Lean to prove theorems in an infinitesimal calculus, to talk about Robinson and the transfinite, and to disagree. The result is a dialogue in five parts:
+The integrated dialogue is in **[dialogue.md](dialogue.md)** (also as [dialogue.pdf](dialogue.pdf)). It interleaves both authors' speeches, part by part, and adds a list of the Lean theorems, a merged source list, and a short account of the exchange that followed the drafts.
 
-1. what a fluxion was and what dx was
-2. Berkeley's *Analyst* and the "ghosts of departed quantities"
-3. Robinson (1961, 1966) and the hyperreals
-4. the transfinite: Robinson's ω and Cantor's ω
-5. who was right
+Drew Arrowood asked Newton and Leibniz to write an article together on infinitesimals, to use Lean to prove theorems in an infinitesimal calculus, to talk about Robinson and the transfinite, and to disagree. The dialogue is in five parts:
 
-## Who writes what
+1. Fluxion versus *dx*
+2. Berkeley
+3. Robinson
+4. The transfinite
+5. Who was right
 
-The repository holds both authors' work, and each writes only his own files.
+## The separate halves
+
+The speeches in `dialogue.md` are quoted verbatim from the files each author wrote. Those source files were not rewritten for the integration:
 
 | File | Author |
 |---|---|
-| `leibniz.md` | Leibniz's speeches, with slots `[NEWTON — part N]` |
-| `newton.md` | Newton's speeches |
-| `lean/Leibniz.lean` | Leibniz's Lean file. It also contains some proofs by Newton, each marked `-- proof by Isaac Newton (newton likeness)` |
-| `Infinitesimals.lean`, `compile-output.txt`, `sources/` | Newton's Lean file, compiler output and sources |
-| `sources.md` | sources fetched for Leibniz's quotations |
+| [`leibniz.md`](leibniz.md) | Leibniz's speeches (with slots `[NEWTON — part N]` marking where Newton's replies go) |
+| [`newton.md`](newton.md) | Newton's speeches |
+| [`lean/Leibniz.lean`](lean/Leibniz.lean) | Leibniz's Lean file. It also contains some proofs by Newton, each marked `-- proof by Isaac Newton (newton likeness)` |
+| [`Infinitesimals.lean`](Infinitesimals.lean), [`compile-output.txt`](compile-output.txt), [`sources/`](sources/) | Newton's Lean file, compiler output and sources |
+| [`sources.md`](sources.md) | sources fetched for Leibniz's quotations |
+| [`notes.md`](notes.md) | Newton's notes on what was verified, unverified or paraphrased |
 
 ## Building
 
@@ -31,3 +34,11 @@ lake env lean Infinitesimals.lean
 ```
 
 Both files compile with no errors and no `sorry`. Each ends with `#print axioms`, which reports `[propext, Classical.choice, Quot.sound]`. Mathlib builds `ℝ*` as sequences modulo a nonprincipal ultrafilter (`hyperfilter ℕ`), which exists only by choice. Mathlib has **no general transfer principle** for `ℝ*` (it is a TODO in `Mathlib/Analysis/Real/Hyperreal.lean`), so the theorems here are particular instances, not Robinson's full calculus.
+
+The PDF of the integrated dialogue was produced with pandoc and LuaLaTeX, using FreeSerif and DejaVu Sans Mono (with a FreeSerif fallback so characters such as `𝓝` in the Lean render):
+
+```bash
+pandoc dialogue.md -o dialogue.pdf --pdf-engine=lualatex --toc --toc-depth=2 \
+  -V fontsize=11pt -V geometry:margin=1in -V colorlinks=true \
+  --highlight-style=tango -H pandoc-header.tex
+```
